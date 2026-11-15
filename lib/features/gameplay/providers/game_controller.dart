@@ -38,8 +38,7 @@ class GameController extends Notifier<GameSessionState?> {
     _lastProcessedCell = null;
 
     try {
-      final level =
-          await ref.read(levelRepositoryProvider).getLevel(levelId);
+      final level = await ref.read(levelRepositoryProvider).getLevel(levelId);
       state = GameSessionState.initial(level);
       ref.read(analyticsServiceProvider).logEvent('levelStarted', {
         'levelId': levelId,
@@ -56,9 +55,7 @@ class GameController extends Notifier<GameSessionState?> {
 
     final result = _engine.startPath(session.board, position);
     if (result.feedback == EngineFeedback.invalidMove) {
-      state = session.copyWith(
-        invalidFeedbackCell: result.invalidCell,
-      );
+      state = session.copyWith(invalidFeedbackCell: result.invalidCell);
       ref.read(audioManagerProvider).play(SoundEvent.invalidMove);
       ref.read(hapticsManagerProvider).warning();
       return;
@@ -185,8 +182,11 @@ class GameController extends Notifier<GameSessionState?> {
     var moves = session.movesUsed;
     // Committing a partial path counts as a move
     if (result.board.paths.length != session.board.paths.length ||
-        result.board.paths.any((p) =>
-            session.board.pathForColor(p.color)?.cells.length != p.cells.length)) {
+        result.board.paths.any(
+          (p) =>
+              session.board.pathForColor(p.color)?.cells.length !=
+              p.cells.length,
+        )) {
       if (session.board.activePathCells.length > 1) {
         moves += 1;
       }
@@ -236,10 +236,7 @@ class GameController extends Notifier<GameSessionState?> {
       bestScore: best,
     );
 
-    state = session.copyWith(
-      status: GameplayStatus.completed,
-      result: result,
-    );
+    state = session.copyWith(status: GameplayStatus.completed, result: result);
 
     ref.read(audioManagerProvider).play(SoundEvent.levelComplete);
     ref.read(hapticsManagerProvider).success();
@@ -249,7 +246,9 @@ class GameController extends Notifier<GameSessionState?> {
       'score': result.score,
     });
 
-    ref.read(progressControllerProvider.notifier).applyLevelResult(
+    ref
+        .read(progressControllerProvider.notifier)
+        .applyLevelResult(
           levelId: session.level.levelNumber,
           stars: result.stars,
           score: result.score,
@@ -292,10 +291,9 @@ class GameController extends Notifier<GameSessionState?> {
     _restartedThisAttempt = true;
     _lastProcessedCell = null;
     _ticker?.cancel();
-    state = GameSessionState.initial(level).copyWith(
-      isPerfectAttempt: false,
-      status: GameplayStatus.ready,
-    );
+    state = GameSessionState.initial(
+      level,
+    ).copyWith(isPerfectAttempt: false, status: GameplayStatus.ready);
     ref.read(audioManagerProvider).play(SoundEvent.restart);
     ref.read(analyticsServiceProvider).logEvent('restartUsed');
   }
@@ -318,8 +316,10 @@ class GameController extends Notifier<GameSessionState?> {
       hintLevel: hintLevel,
       hintHighlightCells: highlights,
       score: session.score.copyWith(
-        total: (session.score.total - GameConstants.hintPenalty)
-            .clamp(0, 999999),
+        total: (session.score.total - GameConstants.hintPenalty).clamp(
+          0,
+          999999,
+        ),
         hintPenalty: session.score.hintPenalty + GameConstants.hintPenalty,
       ),
     );
@@ -426,10 +426,7 @@ class GameController extends Notifier<GameSessionState?> {
         });
         return;
       }
-      state = s.copyWith(
-        remainingSeconds: remaining,
-        elapsedSeconds: elapsed,
-      );
+      state = s.copyWith(remainingSeconds: remaining, elapsedSeconds: elapsed);
     });
   }
 

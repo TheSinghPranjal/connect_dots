@@ -91,8 +91,9 @@ class GameSessionState extends Equatable {
       invalidFeedbackCell: clearInvalidFeedback
           ? null
           : (invalidFeedbackCell ?? this.invalidFeedbackCell),
-      hintHighlightCells:
-          clearHints ? const [] : (hintHighlightCells ?? this.hintHighlightCells),
+      hintHighlightCells: clearHints
+          ? const []
+          : (hintHighlightCells ?? this.hintHighlightCells),
       pathEditCount: pathEditCount ?? this.pathEditCount,
     );
   }
@@ -106,51 +107,50 @@ class GameSessionState extends Equatable {
   }
 
   Map<String, dynamic> toSessionJson() => {
-        'levelId': level.levelNumber,
-        'movesUsed': movesUsed,
-        'elapsedSeconds': elapsedSeconds,
-        'remainingSeconds': remainingSeconds,
-        'isPerfectAttempt': isPerfectAttempt,
-        'usedHint': usedHint,
-        'hintLevel': hintLevel,
-        'status': status.name,
-        'scoreTotal': score.total,
-        'comboMultiplier': score.comboMultiplier,
-        'pathEditCount': pathEditCount,
-        'collectedBonus':
-            board.collectedBonusNodes.map((p) => p.toJson()).toList(),
-        'paths': board.paths
-            .map(
-              (p) => {
-                'color': p.color.name,
-                'cells': p.cells.map((c) => c.toJson()).toList(),
-                'startEndpointId': p.startEndpointId,
-                'endEndpointId': p.endEndpointId,
-                'isComplete': p.isComplete,
-              },
-            )
-            .toList(),
-      };
+    'levelId': level.levelNumber,
+    'movesUsed': movesUsed,
+    'elapsedSeconds': elapsedSeconds,
+    'remainingSeconds': remainingSeconds,
+    'isPerfectAttempt': isPerfectAttempt,
+    'usedHint': usedHint,
+    'hintLevel': hintLevel,
+    'status': status.name,
+    'scoreTotal': score.total,
+    'comboMultiplier': score.comboMultiplier,
+    'pathEditCount': pathEditCount,
+    'collectedBonus': board.collectedBonusNodes.map((p) => p.toJson()).toList(),
+    'paths': board.paths
+        .map(
+          (p) => {
+            'color': p.color.name,
+            'cells': p.cells.map((c) => c.toJson()).toList(),
+            'startEndpointId': p.startEndpointId,
+            'endEndpointId': p.endEndpointId,
+            'isComplete': p.isComplete,
+          },
+        )
+        .toList(),
+  };
 
   @override
   List<Object?> get props => [
-        level,
-        board,
-        status,
-        movesUsed,
-        score,
-        isPerfectAttempt,
-        usedHint,
-        hintLevel,
-        elapsedSeconds,
-        remainingSeconds,
-        undoStack,
-        result,
-        failReason,
-        invalidFeedbackCell,
-        hintHighlightCells,
-        pathEditCount,
-      ];
+    level,
+    board,
+    status,
+    movesUsed,
+    score,
+    isPerfectAttempt,
+    usedHint,
+    hintLevel,
+    elapsedSeconds,
+    remainingSeconds,
+    undoStack,
+    result,
+    failReason,
+    invalidFeedbackCell,
+    hintHighlightCells,
+    pathEditCount,
+  ];
 }
 
 /// Lightweight snapshot for undo (board + score bits).

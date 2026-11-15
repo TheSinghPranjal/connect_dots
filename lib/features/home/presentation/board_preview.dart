@@ -16,7 +16,9 @@ class BoardPreview extends StatelessWidget {
     return Transform(
       alignment: Alignment.center,
       transform: Matrix4.identity()
-        ..setEntry(3, 2, 0.0018)
+        // Perspective relative to size so larger boards (iPad) don't
+        // distort more than the phone-sized one.
+        ..setEntry(3, 2, 0.42 / size)
         ..rotateX(0.5)
         ..rotateZ(-0.12),
       child: SizedBox(

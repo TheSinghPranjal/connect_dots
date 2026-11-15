@@ -1,24 +1,8 @@
-enum CellType {
-  empty,
-  endpoint,
-  path,
-  blocked,
-  special,
-}
+enum CellType { empty, endpoint, path, blocked, special }
 
-enum SpecialTileType {
-  bonusNode,
-  frozen,
-  directionIndicator,
-}
+enum SpecialTileType { bonusNode, frozen, directionIndicator }
 
-enum Difficulty {
-  tutorial,
-  easy,
-  medium,
-  hard,
-  expert,
-}
+enum Difficulty { tutorial, easy, medium, hard, expert }
 
 enum LevelObjectiveType {
   normal,
@@ -28,16 +12,6 @@ enum LevelObjectiveType {
   perfect,
 }
 
-enum GameplayStatus {
-  ready,
-  playing,
-  paused,
-  completing,
-  completed,
-  failed,
-}
+enum GameplayStatus { ready, playing, paused, completing, completed, failed }
 
-enum ChallengeFailReason {
-  outOfMoves,
-  timeUp,
-}
+enum ChallengeFailReason { outOfMoves, timeUp }

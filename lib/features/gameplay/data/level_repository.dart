@@ -1,3 +1,4 @@
+import '../../../core/constants/game_constants.dart';
 import '../domain/models/level_definition.dart';
 import 'campaign_level_factory.dart';
 
@@ -9,13 +10,13 @@ abstract class LevelRepository {
 
 class LocalLevelRepository implements LevelRepository {
   LocalLevelRepository({CampaignLevelFactory? factory})
-      : _factory = factory ?? CampaignLevelFactory();
+    : _factory = factory ?? CampaignLevelFactory();
 
   final CampaignLevelFactory _factory;
   List<LevelDefinition>? _levels;
 
   @override
-  int get levelCount => 100;
+  int get levelCount => GameConstants.totalCampaignLevels;
 
   @override
   Future<List<LevelDefinition>> getAllLevels() async {
@@ -25,11 +26,11 @@ class LocalLevelRepository implements LevelRepository {
 
   @override
   Future<LevelDefinition> getLevel(int levelNumber) async {
-    final all = await getAllLevels();
-    if (levelNumber < 1 || levelNumber > all.length) {
+    if (levelNumber < 1 || levelNumber > levelCount) {
       throw StateError('Level $levelNumber not found');
     }
-    final level = all[levelNumber - 1];
+    // Built on demand (and cached) — generating all levels up front is slow.
+    final level = _levels?[levelNumber - 1] ?? _factory.buildLevel(levelNumber);
     if (levelNumber == 1) {
       return LevelDefinition(
         levelNumber: level.levelNumber,

@@ -1,148 +1,149 @@
+import '../../../core/constants/game_constants.dart';
 import '../domain/models/cell_type.dart';
-import '../domain/models/grid_position.dart';
 import '../domain/models/level_definition.dart';
 import '../domain/solver/level_generator.dart';
 
-/// Builds all 100 campaign levels deterministically from fixed seeds.
-/// Levels 1–10 are hand-authored for teaching; 11–100 use the generator.
+/// Builds every campaign level deterministically from fixed seeds.
+///
+/// All levels come from [LevelGenerator], which produces winding,
+/// interleaved paths (no straight-line connections). Difficulty ramps through
+/// board size, color count, blocked tiles, and how many candidates the
+/// generator scores — more candidates means a twistier pick.
 class CampaignLevelFactory {
   CampaignLevelFactory({LevelGenerator? generator})
-      : _generator = generator ?? LevelGenerator();
+    : _generator = generator ?? LevelGenerator();
+
+  static const int levelCount = GameConstants.totalCampaignLevels;
 
   final LevelGenerator _generator;
-  List<LevelDefinition>? _cache;
+  final Map<int, LevelDefinition> _cache = {};
+  List<LevelDefinition>? _all;
 
   List<LevelDefinition> buildAll() {
-    if (_cache != null) return _cache!;
-    final levels = <LevelDefinition>[];
-    for (var n = 1; n <= 100; n++) {
-      levels.add(buildLevel(n));
-    }
-    _cache = List.unmodifiable(levels);
-    return _cache!;
+    return _all ??= List.unmodifiable([
+      for (var n = 1; n <= levelCount; n++) buildLevel(n),
+    ]);
   }
 
   LevelDefinition buildLevel(int n) {
-    final spec = _specFor(n);
+    final cached = _cache[n];
+    if (cached != null) return cached;
+
+    final spec = specFor(n);
     LevelDefinition? level;
-
-    for (var retry = 0; retry < 8; retry++) {
-      final blocked = retry < 5 ? spec.blocked : <GridPosition>[];
-      final colors = spec.colors;
-
+    // Relax gradually if a seed is unlucky: first drop blocks, then a color.
+    final attempts = [
+      (spec.colors, spec.blocks, 0),
+      (spec.colors, spec.blocks, 1),
+      (spec.colors, 0, 2),
+      (spec.colors - 1, 0, 3),
+    ];
+    for (final (colors, blocks, retry) in attempts) {
       level = _generator.generate(
         levelNumber: n,
-        rows: spec.rows,
-        columns: spec.cols,
+        rows: spec.size,
+        columns: spec.size,
         colorCount: colors,
         difficulty: spec.difficulty,
-        seed: 42000 + n * 97 + retry * 13,
-        blockedCells: blocked,
-        targetMoves: spec.targetMoves,
+        seed: 42000 + n * 977 + retry * 131,
+        blockCount: blocks,
+        targetMoves: spec.targetMovesFor(colors),
         moveLimit: spec.moveLimit,
         timeLimitSeconds: spec.timeLimit,
         objective: spec.objective,
-        requiredBonusNodes: blocked.isEmpty ? 0 : spec.bonusNodes,
-        maxAttempts: 8,
+        requiredBonusNodes: spec.bonusNodes,
+        candidates: spec.candidates,
       );
       if (level != null) break;
     }
 
-    level ??= _generator.generate(
-      levelNumber: n,
-      rows: spec.rows,
-      columns: spec.cols,
-      colorCount: spec.colors.clamp(2, (spec.rows * spec.cols) ~/ 4),
-      difficulty: spec.difficulty,
-      seed: 900000 + n,
-      targetMoves: spec.targetMoves,
-      moveLimit: spec.moveLimit,
-      timeLimitSeconds: spec.timeLimit,
-      maxAttempts: 40,
-    );
-
     if (level == null) {
       throw StateError('Failed to build deterministic level $n');
     }
-    return level;
+    return _cache[n] = level;
   }
 
-  _LevelSpec _specFor(int n) {
-    // Designed progression for a satisfying first 50 levels, then ramps up.
-    if (n <= 10) {
-      // 4x4 tutorial — introduce colors gradually
-      final colors = n <= 2
-          ? 1
-          : n <= 7
-              ? 2
-              : 3;
-      return _LevelSpec(
-        rows: 4,
-        cols: 4,
-        colors: colors,
+  /// Progression for all campaign levels. Sections of 10 match the level
+  /// selection screen.
+  LevelSpec specFor(int n) {
+    // 1–10 Tutorial: small boards, but every path already bends.
+    if (n <= 2) {
+      return const LevelSpec(
+        size: 4,
+        colors: 2,
         difficulty: Difficulty.tutorial,
-        targetMoves: colors + 1,
+        candidates: 2,
       );
     }
-    if (n <= 20) {
-      // 5x5 easy — mostly 2 colors, then 3
-      return _LevelSpec(
-        rows: 5,
-        cols: 5,
-        colors: n <= 16 ? 2 : 3,
+    if (n <= 5) {
+      return const LevelSpec(
+        size: 5,
+        colors: 3,
+        difficulty: Difficulty.tutorial,
+        candidates: 3,
+      );
+    }
+    if (n <= 10) {
+      return const LevelSpec(
+        size: 5,
+        colors: 4,
         difficulty: Difficulty.easy,
-        targetMoves: n <= 16 ? 4 : 5,
+        candidates: 4,
+      );
+    }
+    // 11–30: 6x6, 5 → 6 colors.
+    if (n <= 20) {
+      return LevelSpec(
+        size: 6,
+        colors: n <= 15 ? 5 : 6,
+        difficulty: Difficulty.easy,
+        candidates: 6,
       );
     }
     if (n <= 30) {
-      // 5x5 medium — solid 3-color practice
-      return _LevelSpec(
-        rows: 5,
-        cols: 5,
-        colors: 3,
-        difficulty: n <= 25 ? Difficulty.easy : Difficulty.medium,
-        targetMoves: 5,
+      return const LevelSpec(
+        size: 6,
+        colors: 6,
+        difficulty: Difficulty.medium,
+        candidates: 10,
       );
     }
+    // 31–50: 7x7.
     if (n <= 40) {
-      // 6x6 medium — 3 then 4 colors
-      return _LevelSpec(
-        rows: 6,
-        cols: 6,
-        colors: n <= 35 ? 3 : 4,
+      return LevelSpec(
+        size: 7,
+        colors: n <= 35 ? 6 : 7,
         difficulty: Difficulty.medium,
-        targetMoves: n <= 35 ? 6 : 7,
+        candidates: 12,
       );
     }
     if (n <= 50) {
-      // 6x6 milestone block — 4 colors, still no blocked cells
-      return _LevelSpec(
-        rows: 6,
-        cols: 6,
-        colors: 4,
-        difficulty: Difficulty.medium,
-        targetMoves: 7,
-      );
-    }
-    if (n <= 60) {
-      return _LevelSpec(
-        rows: 7,
-        cols: 7,
-        colors: n <= 55 ? 4 : 5,
+      return const LevelSpec(
+        size: 7,
+        colors: 7,
         difficulty: Difficulty.hard,
-        targetMoves: 8,
-        blocked: _blocks(n, 7, 7, 2 + (n - 51) ~/ 3),
+        candidates: 16,
       );
     }
+    // 51–60: 7x7 with blocked tiles.
+    if (n <= 60) {
+      return LevelSpec(
+        size: 7,
+        colors: 7,
+        difficulty: Difficulty.hard,
+        candidates: 16,
+        blocks: 2 + (n - 51) ~/ 4,
+      );
+    }
+    // 61–80: 8x8.
     if (n <= 70) {
       final bonus = n % 3 == 0 ? 2 : 0;
-      return _LevelSpec(
-        rows: 7,
-        cols: 7,
-        colors: 5,
+      return LevelSpec(
+        size: 8,
+        colors: 8,
         difficulty: Difficulty.hard,
-        targetMoves: 9,
-        blocked: _blocks(n, 7, 7, 3 + n % 3),
+        candidates: 18,
+        blocks: n.isOdd ? 2 : 0,
         bonusNodes: bonus,
         objective: bonus > 0
             ? LevelObjectiveType.bonusCollection
@@ -150,95 +151,155 @@ class CampaignLevelFactory {
       );
     }
     if (n <= 80) {
-      return _LevelSpec(
-        rows: 8,
-        cols: 8,
-        colors: 5,
-        difficulty: n <= 75 ? Difficulty.hard : Difficulty.expert,
-        targetMoves: 10,
-        blocked: _blocks(n, 8, 8, 4 + n % 4),
+      return LevelSpec(
+        size: 8,
+        colors: n <= 75 ? 8 : 9,
+        difficulty: Difficulty.expert,
+        candidates: 20,
+        blocks: 2 + n % 3,
         bonusNodes: n.isEven ? 2 : 0,
       );
     }
+    // 81–100: 8x8 expert, efficiency, then move-limited challenges.
     if (n <= 90) {
-      return _LevelSpec(
-        rows: 8,
-        cols: 8,
-        colors: n <= 85 ? 5 : 6,
+      return LevelSpec(
+        size: 8,
+        colors: 9,
         difficulty: Difficulty.expert,
-        targetMoves: 11,
-        blocked: _blocks(n, 8, 8, 5 + n % 3),
+        candidates: 22,
+        blocks: 3 + n % 2,
         bonusNodes: 1,
         objective: LevelObjectiveType.efficiency,
       );
     }
-    const moveLimits = {
-      91: 28,
-      92: 26,
-      93: 26,
-      94: 24,
-      95: 24,
-      96: 22,
-      97: 22,
-      98: 20,
-      99: 20,
-      100: 20,
-    };
-    return _LevelSpec(
-      rows: 9,
-      cols: 9,
-      colors: 6,
+    if (n <= 100) {
+      return LevelSpec(
+        size: 8,
+        colors: 9,
+        difficulty: Difficulty.expert,
+        candidates: 24,
+        blocks: 3 + n % 3,
+        moveLimit: 9 + 6 - (n - 91) ~/ 3,
+        timeLimit: n >= 98 ? 180 : null,
+        objective: LevelObjectiveType.efficiency,
+      );
+    }
+    // 101–150: 9x9.
+    if (n <= 110) {
+      return const LevelSpec(
+        size: 9,
+        colors: 9,
+        difficulty: Difficulty.expert,
+        candidates: 20,
+      );
+    }
+    if (n <= 125) {
+      return LevelSpec(
+        size: 9,
+        colors: n <= 118 ? 9 : 10,
+        difficulty: Difficulty.expert,
+        candidates: 22,
+        blocks: n.isOdd ? 3 : 0,
+      );
+    }
+    if (n <= 140) {
+      final bonus = n % 4 == 0 ? 3 : 0;
+      return LevelSpec(
+        size: 9,
+        colors: 10,
+        difficulty: Difficulty.expert,
+        candidates: 24,
+        blocks: 2 + n % 4,
+        bonusNodes: bonus,
+        objective: bonus > 0
+            ? LevelObjectiveType.bonusCollection
+            : LevelObjectiveType.normal,
+      );
+    }
+    if (n <= 150) {
+      return LevelSpec(
+        size: 9,
+        colors: 10,
+        difficulty: Difficulty.expert,
+        candidates: 26,
+        blocks: 4 + n % 3,
+        bonusNodes: 1,
+        moveLimit: n > 145 ? 16 : null,
+        objective: LevelObjectiveType.efficiency,
+      );
+    }
+    // 151–200: 10x10.
+    if (n <= 165) {
+      return LevelSpec(
+        size: 10,
+        colors: 11,
+        difficulty: Difficulty.expert,
+        candidates: 24,
+        blocks: n.isEven ? 3 : 0,
+      );
+    }
+    if (n <= 180) {
+      final bonus = n % 3 == 0 ? 3 : 0;
+      return LevelSpec(
+        size: 10,
+        colors: 11,
+        difficulty: Difficulty.expert,
+        candidates: 26,
+        blocks: 3 + n % 4,
+        bonusNodes: bonus,
+        objective: bonus > 0
+            ? LevelObjectiveType.bonusCollection
+            : LevelObjectiveType.efficiency,
+      );
+    }
+    if (n <= 190) {
+      return LevelSpec(
+        size: 10,
+        colors: 12,
+        difficulty: Difficulty.expert,
+        candidates: 28,
+        blocks: 4 + n % 3,
+        moveLimit: 20 - (n - 181) ~/ 3,
+        objective: LevelObjectiveType.efficiency,
+      );
+    }
+    return LevelSpec(
+      size: 10,
+      colors: 12,
       difficulty: Difficulty.expert,
-      targetMoves: 12,
-      blocked: _blocks(n, 9, 9, 6 + n % 4),
-      moveLimit: moveLimits[n],
-      timeLimit: n >= 98 ? 180 : null,
+      candidates: 32,
+      blocks: 5 + n % 3,
+      moveLimit: 18 - (n - 191) ~/ 3,
+      timeLimit: n >= 196 ? 240 : null,
       objective: LevelObjectiveType.efficiency,
     );
   }
-
-  List<GridPosition> _blocks(int seed, int rows, int cols, int count) {
-    // Deterministic interior blocks spaced to keep grid connected.
-    final cells = <GridPosition>[];
-    final used = <String>{};
-    var i = 0;
-    var guard = 0;
-    while (cells.length < count && guard < 100) {
-      guard++;
-      final r = 1 + ((seed * 3 + i * 5) % (rows - 2));
-      final c = 1 + ((seed * 7 + i * 11) % (cols - 2));
-      final key = '$r,$c';
-      i++;
-      if (used.add(key)) {
-        cells.add(GridPosition(r, c));
-      }
-    }
-    return cells;
-  }
 }
 
-class _LevelSpec {
-  const _LevelSpec({
-    required this.rows,
-    required this.cols,
+class LevelSpec {
+  const LevelSpec({
+    required this.size,
     required this.colors,
     required this.difficulty,
-    this.blocked = const [],
-    this.targetMoves,
+    required this.candidates,
+    this.blocks = 0,
     this.moveLimit,
     this.timeLimit,
     this.objective = LevelObjectiveType.normal,
     this.bonusNodes = 0,
   });
 
-  final int rows;
-  final int cols;
+  final int size;
   final int colors;
   final Difficulty difficulty;
-  final List<GridPosition> blocked;
-  final int? targetMoves;
+  final int candidates;
+  final int blocks;
   final int? moveLimit;
   final int? timeLimit;
   final LevelObjectiveType objective;
   final int bonusNodes;
+
+  /// One stroke per color is perfect; early levels get a little slack.
+  int targetMovesFor(int colorCount) =>
+      difficulty.index <= Difficulty.easy.index ? colorCount + 1 : colorCount;
 }

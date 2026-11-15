@@ -44,7 +44,7 @@ class EngineActionResult {
 /// Pure Dart game engine — no Flutter dependencies.
 class FlowGameEngine {
   FlowGameEngine({PathValidator? validator})
-      : _validator = validator ?? const PathValidator();
+    : _validator = validator ?? const PathValidator();
 
   final PathValidator _validator;
 
@@ -109,7 +109,9 @@ class FlowGameEngine {
 
       final truncated = path.truncateTo(idx);
       final paths = board.paths
-          .map((p) => p.color == owner ? truncated.copyWith(isComplete: false) : p)
+          .map(
+            (p) => p.color == owner ? truncated.copyWith(isComplete: false) : p,
+          )
           .where((p) => p.cells.isNotEmpty)
           .toList();
 
@@ -183,9 +185,7 @@ class FlowGameEngine {
       board: current,
       feedback: levelDone
           ? EngineFeedback.levelCompleted
-          : (completed
-              ? EngineFeedback.pathCompleted
-              : lastFeedback),
+          : (completed ? EngineFeedback.pathCompleted : lastFeedback),
       pathCompleted: completed,
       levelCompleted: levelDone,
       invalidCell: invalidCell,
@@ -215,10 +215,7 @@ class FlowGameEngine {
       isComplete: false,
     );
 
-    final paths = [
-      ...board.paths.where((p) => p.color != color),
-      path,
-    ];
+    final paths = [...board.paths.where((p) => p.color != color), path];
 
     return EngineActionResult(
       board: board.copyWith(
@@ -287,9 +284,7 @@ class FlowGameEngine {
     }
 
     // Own other endpoint — complete (must not be the start)
-    if (endpoint != null &&
-        endpoint.color == color &&
-        to != cells.first) {
+    if (endpoint != null && endpoint.color == color && to != cells.first) {
       cells.add(to);
 
       // Collect bonus nodes along path
@@ -491,8 +486,7 @@ class FlowGameEngine {
     );
   }
 
-  LevelScore resetCombo(LevelScore score) =>
-      score.copyWith(comboMultiplier: 1);
+  LevelScore resetCombo(LevelScore score) => score.copyWith(comboMultiplier: 1);
 
   LevelResult calculateResult({
     required LevelDefinition level,
@@ -507,27 +501,25 @@ class FlowGameEngine {
   }) {
     var finalScore = score;
 
-    final completion =
-        level.colorCount * GameConstants.completionColorBonus;
+    final completion = level.colorCount * GameConstants.completionColorBonus;
     final coverage = GameConstants.coverageBonus;
     var efficiency = 0;
     if (level.targetMoves != null) {
-      efficiency = (level.targetMoves! - movesUsed)
-              .clamp(0, level.targetMoves!) *
+      efficiency =
+          (level.targetMoves! - movesUsed).clamp(0, level.targetMoves!) *
           GameConstants.efficiencyBonusPerMove;
     }
     final perfect = wasPerfect ? GameConstants.perfectBonus : 0;
-    final hintPen = usedHint
-        ? GameConstants.hintPenalty * 1
-        : 0;
+    final hintPen = usedHint ? GameConstants.hintPenalty * 1 : 0;
 
-    final total = (finalScore.total +
-            completion +
-            coverage +
-            efficiency +
-            perfect -
-            hintPen)
-        .clamp(0, 999999);
+    final total =
+        (finalScore.total +
+                completion +
+                coverage +
+                efficiency +
+                perfect -
+                hintPen)
+            .clamp(0, 999999);
 
     finalScore = finalScore.copyWith(
       completionBonus: completion,
@@ -551,7 +543,7 @@ class FlowGameEngine {
     if (stars >= 3) coins += GameConstants.coinsThreeStarBonus;
     if (wasPerfect) coins += GameConstants.coinsPerfectBonus;
     if (level.levelNumber == 50) coins += GameConstants.coinsMilestone50;
-    if (level.levelNumber == 100) {
+    if (level.levelNumber == GameConstants.totalCampaignLevels) {
       coins += GameConstants.coinsCampaignComplete;
     }
 

@@ -33,24 +33,22 @@ class PathValidationResult {
   factory PathValidationResult.valid({
     bool reachedEndpoint = false,
     String? reachedEndpointId,
-  }) =>
-      PathValidationResult(
-        isValid: true,
-        reachedEndpoint: reachedEndpoint,
-        reachedEndpointId: reachedEndpointId,
-      );
+  }) => PathValidationResult(
+    isValid: true,
+    reachedEndpoint: reachedEndpoint,
+    reachedEndpointId: reachedEndpointId,
+  );
 
   factory PathValidationResult.invalid(
     PathInvalidReason reason, {
     GridPosition? conflictCell,
     ColorId? conflictingColor,
-  }) =>
-      PathValidationResult(
-        isValid: false,
-        reason: reason,
-        conflictCell: conflictCell,
-        conflictingColor: conflictingColor,
-      );
+  }) => PathValidationResult(
+    isValid: false,
+    reason: reason,
+    conflictCell: conflictCell,
+    conflictingColor: conflictingColor,
+  );
 }
 
 class PathValidator {
@@ -107,9 +105,7 @@ class PathValidator {
       }
       return PathValidationResult.valid(
         reachedEndpoint: true,
-        reachedEndpointId: endpoints
-            .firstWhere((e) => e.position == end)
-            .id,
+        reachedEndpointId: endpoints.firstWhere((e) => e.position == end).id,
       );
     }
 

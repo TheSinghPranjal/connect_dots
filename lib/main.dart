@@ -28,10 +28,6 @@ Future<void> main() async {
       child: const _Bootstrap(child: FlowDotsApp()),
     ),
   );
-
-  // Prefetch levels
-  // ignore: unawaited_futures
-  container.read(levelRepositoryProvider).getAllLevels();
 }
 
 class _Bootstrap extends ConsumerStatefulWidget {

@@ -45,7 +45,15 @@ class AppColors {
       case ColorId.cyan:
         return const Color(0xFF06B6D4);
       case ColorId.pink:
-        return const Color(0xFFDB2777);
+        return const Color(0xFFF472B6);
+      case ColorId.lime:
+        return const Color(0xFF84CC16);
+      case ColorId.brown:
+        return const Color(0xFF92400E);
+      case ColorId.magenta:
+        return const Color(0xFFC026D3);
+      case ColorId.teal:
+        return const Color(0xFF0F766E);
     }
   }
 

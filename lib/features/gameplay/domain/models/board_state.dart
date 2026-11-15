@@ -94,8 +94,9 @@ class BoardState extends Equatable {
       level: level ?? this.level,
       paths: paths ?? this.paths,
       activeColor: clearActive ? null : (activeColor ?? this.activeColor),
-      activePathCells:
-          clearActive ? const [] : (activePathCells ?? this.activePathCells),
+      activePathCells: clearActive
+          ? const []
+          : (activePathCells ?? this.activePathCells),
       collectedBonusNodes: collectedBonusNodes ?? this.collectedBonusNodes,
       pointerPreview: clearPointerPreview
           ? null
@@ -103,18 +104,16 @@ class BoardState extends Equatable {
     );
   }
 
-  factory BoardState.initial(LevelDefinition level) => BoardState(
-        level: level,
-        paths: const [],
-      );
+  factory BoardState.initial(LevelDefinition level) =>
+      BoardState(level: level, paths: const []);
 
   @override
   List<Object?> get props => [
-        level,
-        paths,
-        activeColor,
-        activePathCells,
-        collectedBonusNodes,
-        pointerPreview,
-      ];
+    level,
+    paths,
+    activeColor,
+    activePathCells,
+    collectedBonusNodes,
+    pointerPreview,
+  ];
 }

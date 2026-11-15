@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/game_constants.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../gameplay/presentation/widgets/sky_style.dart';
 import '../../progress/domain/player_progress_state.dart';
@@ -82,7 +83,7 @@ class _LevelSelectionScreenState extends ConsumerState<LevelSelectionScreen> {
                   16,
                   padding.bottom + 24,
                 ),
-                itemCount: 10,
+                itemCount: GameConstants.totalCampaignLevels ~/ 10,
                 itemBuilder: (context, section) {
                   final start = section * 10 + 1;
                   return Padding(
@@ -217,11 +218,59 @@ class _SectionTheme {
         Color(0xFFF1C6F6),
       );
     }
+    if (start <= 100) {
+      return const _SectionTheme(
+        'Challenge',
+        SkyStyle.ink,
+        Color(0xFFE4E9F7),
+        Color(0xFFC9D3EE),
+      );
+    }
+    if (start <= 120) {
+      return const _SectionTheme(
+        'Master',
+        Color(0xFF2563EB),
+        Color(0xFFE3ECFF),
+        Color(0xFFC3D5FB),
+      );
+    }
+    if (start <= 140) {
+      return const _SectionTheme(
+        'Twisted',
+        Color(0xFF16A34A),
+        Color(0xFFE2F6E8),
+        Color(0xFFBFE8CB),
+      );
+    }
+    if (start <= 150) {
+      return const _SectionTheme(
+        'Gauntlet',
+        Color(0xFFEA580C),
+        Color(0xFFFFEBDD),
+        Color(0xFFFAD2B5),
+      );
+    }
+    if (start <= 170) {
+      return const _SectionTheme(
+        'Grandmaster',
+        Color(0xFF9333EA),
+        Color(0xFFF1E6FD),
+        Color(0xFFDDC5F7),
+      );
+    }
+    if (start <= 190) {
+      return const _SectionTheme(
+        'Insane',
+        Color(0xFFDC2626),
+        Color(0xFFFFE4E4),
+        Color(0xFFF8C4C4),
+      );
+    }
     return const _SectionTheme(
-      'Challenge',
-      SkyStyle.ink,
-      Color(0xFFE4E9F7),
-      Color(0xFFC9D3EE),
+      'Legend',
+      Color(0xFFB45309),
+      Color(0xFFFFF1D6),
+      Color(0xFFF6D99A),
     );
   }
 }

@@ -30,7 +30,7 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
 
   static int _levelFor(DateTime d) {
     final seed = d.year * 10000 + d.month * 100 + d.day;
-    return 20 + (seed % 70); // levels 20–89
+    return 20 + (seed % 150); // levels 20–169
   }
 
   @override

@@ -13,8 +13,9 @@ class HomeScreen extends ConsumerWidget {
 
   static const String background = 'assets/images/home_background.png';
 
-  /// Source size of [background] and where its baked-in logo ends.
+  /// Source size of [background] and where its baked-in logo starts/ends.
   static const Size _backgroundSize = Size(867, 1815);
+  static const double _logoTopFraction = 0.115;
   static const double _logoBottomFraction = 0.352;
 
   static const Color teal = Color(0xFF138F80);
@@ -37,15 +38,34 @@ class HomeScreen extends ConsumerWidget {
             constraints.maxWidth / _backgroundSize.width,
             constraints.maxHeight / _backgroundSize.height,
           );
-          final offsetY =
-              (constraints.maxHeight - _backgroundSize.height * scale) / 2;
+          final imageWidth = _backgroundSize.width * scale;
+          final imageHeight = _backgroundSize.height * scale;
+          // On wider screens (iPad) the image overflows vertically; pin the
+          // logo just below the safe area instead of center-cropping it away,
+          // while still covering the bottom of the screen.
+          final offsetY = math.max(
+            math.min(
+              0.0,
+              padding.top +
+                  8 -
+                  _backgroundSize.height * _logoTopFraction * scale,
+            ),
+            constraints.maxHeight - imageHeight,
+          );
+          final offsetX = (constraints.maxWidth - imageWidth) / 2;
           final logoBottom =
               _backgroundSize.height * _logoBottomFraction * scale + offsetY;
 
           return Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(background, fit: BoxFit.cover),
+              Positioned(
+                left: offsetX,
+                top: offsetY,
+                width: imageWidth,
+                height: imageHeight,
+                child: Image.asset(background, fit: BoxFit.fill),
+              ),
               Column(
                 children: [
                   SizedBox(height: math.max(logoBottom, padding.top + 64)),

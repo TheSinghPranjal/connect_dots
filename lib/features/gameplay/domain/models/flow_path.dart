@@ -39,8 +39,9 @@ class FlowPath extends Equatable {
       color: color ?? this.color,
       cells: cells ?? this.cells,
       startEndpointId: startEndpointId ?? this.startEndpointId,
-      endEndpointId:
-          clearEndEndpoint ? null : (endEndpointId ?? this.endEndpointId),
+      endEndpointId: clearEndEndpoint
+          ? null
+          : (endEndpointId ?? this.endEndpointId),
       isComplete: isComplete ?? this.isComplete,
     );
   }
@@ -57,6 +58,11 @@ class FlowPath extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [color, cells, startEndpointId, endEndpointId, isComplete];
+  List<Object?> get props => [
+    color,
+    cells,
+    startEndpointId,
+    endEndpointId,
+    isComplete,
+  ];
 }

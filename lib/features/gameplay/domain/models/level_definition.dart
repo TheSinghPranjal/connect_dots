@@ -22,19 +22,19 @@ class SpecialTile extends Equatable {
   List<Object?> get props => [position, type, required, direction];
 
   Map<String, dynamic> toJson() => {
-        'row': position.row,
-        'column': position.column,
-        'type': type.name,
-        'required': required,
-        if (direction != null) 'direction': direction,
-      };
+    'row': position.row,
+    'column': position.column,
+    'type': type.name,
+    'required': required,
+    if (direction != null) 'direction': direction,
+  };
 
   factory SpecialTile.fromJson(Map<String, dynamic> json) => SpecialTile(
-        position: GridPosition(json['row'] as int, json['column'] as int),
-        type: SpecialTileType.values.byName(json['type'] as String),
-        required: json['required'] as bool? ?? false,
-        direction: json['direction'] as String?,
-      );
+    position: GridPosition(json['row'] as int, json['column'] as int),
+    type: SpecialTileType.values.byName(json['type'] as String),
+    required: json['required'] as bool? ?? false,
+    direction: json['direction'] as String?,
+  );
 }
 
 class LevelDefinition extends Equatable {
@@ -89,41 +89,40 @@ class LevelDefinition extends Equatable {
   List<Endpoint> endpointsForColor(ColorId color) =>
       endpoints.where((e) => e.color == color).toList();
 
-  List<SpecialTile> get bonusNodes => specialTiles
-      .where((t) => t.type == SpecialTileType.bonusNode)
-      .toList();
+  List<SpecialTile> get bonusNodes =>
+      specialTiles.where((t) => t.type == SpecialTileType.bonusNode).toList();
 
   @override
   List<Object?> get props => [
-        levelNumber,
-        rows,
-        columns,
-        endpoints,
-        blockedCells,
-        specialTiles,
-        difficulty,
-        targetMoves,
-        timeLimitSeconds,
-        moveLimit,
-        objective,
-        requiredBonusNodes,
-      ];
+    levelNumber,
+    rows,
+    columns,
+    endpoints,
+    blockedCells,
+    specialTiles,
+    difficulty,
+    targetMoves,
+    timeLimitSeconds,
+    moveLimit,
+    objective,
+    requiredBonusNodes,
+  ];
 
   Map<String, dynamic> toJson() => {
-        'level': levelNumber,
-        'rows': rows,
-        'columns': columns,
-        'difficulty': difficulty.name,
-        'endpoints': endpoints.map((e) => e.toJson()).toList(),
-        'blockedCells': blockedCells.map((p) => p.toJson()).toList(),
-        'specialTiles': specialTiles.map((t) => t.toJson()).toList(),
-        if (targetMoves != null) 'targetMoves': targetMoves,
-        if (timeLimitSeconds != null) 'timeLimitSeconds': timeLimitSeconds,
-        if (moveLimit != null) 'moveLimit': moveLimit,
-        'objective': objective.name,
-        'requiredBonusNodes': requiredBonusNodes,
-        if (tutorialData != null) 'tutorialData': tutorialData,
-      };
+    'level': levelNumber,
+    'rows': rows,
+    'columns': columns,
+    'difficulty': difficulty.name,
+    'endpoints': endpoints.map((e) => e.toJson()).toList(),
+    'blockedCells': blockedCells.map((p) => p.toJson()).toList(),
+    'specialTiles': specialTiles.map((t) => t.toJson()).toList(),
+    if (targetMoves != null) 'targetMoves': targetMoves,
+    if (timeLimitSeconds != null) 'timeLimitSeconds': timeLimitSeconds,
+    if (moveLimit != null) 'moveLimit': moveLimit,
+    'objective': objective.name,
+    'requiredBonusNodes': requiredBonusNodes,
+    if (tutorialData != null) 'tutorialData': tutorialData,
+  };
 
   factory LevelDefinition.fromJson(Map<String, dynamic> json) {
     final endpointsJson = json['endpoints'] as List<dynamic>;

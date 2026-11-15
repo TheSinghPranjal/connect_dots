@@ -11,6 +11,7 @@ class SolverResult {
   });
 
   final bool solved;
+
   /// color -> ordered cells from endpoint A to B
   final Map<ColorId, List<GridPosition>> paths;
   final String? message;
@@ -62,8 +63,10 @@ class LevelSolver {
     colors.sort((a, b) {
       final pa = pairs[a]!;
       final pb = pairs[b]!;
-      final da = (pa.$1.row - pa.$2.row).abs() + (pa.$1.column - pa.$2.column).abs();
-      final db = (pb.$1.row - pb.$2.row).abs() + (pb.$1.column - pb.$2.column).abs();
+      final da =
+          (pa.$1.row - pa.$2.row).abs() + (pa.$1.column - pa.$2.column).abs();
+      final db =
+          (pb.$1.row - pb.$2.row).abs() + (pb.$1.column - pb.$2.column).abs();
       return db.compareTo(da); // longer first
     });
 
@@ -101,7 +104,15 @@ class LevelSolver {
             grid[p.row][p.column] = idx;
           }
           // Quick dead-cell check for remaining empties connectivity
-          if (!_remainingFeasible(grid, rows, cols, colors, colorIdx, pairs, colorIndex)) {
+          if (!_remainingFeasible(
+            grid,
+            rows,
+            cols,
+            colors,
+            colorIdx,
+            pairs,
+            colorIndex,
+          )) {
             // rollback non-endpoints
             for (final p in path) {
               if (p != start && p != end) grid[p.row][p.column] = -1;
@@ -118,14 +129,17 @@ class LevelSolver {
         }
 
         // Neighbors — prefer toward end
-        final neighbors = cur.orthogonalNeighbors
-            .where((n) => n.isInside(rows, cols))
-            .toList()
-          ..sort((a, b) {
-            final da = (a.row - end.row).abs() + (a.column - end.column).abs();
-            final db = (b.row - end.row).abs() + (b.column - end.column).abs();
-            return da.compareTo(db);
-          });
+        final neighbors =
+            cur.orthogonalNeighbors
+                .where((n) => n.isInside(rows, cols))
+                .toList()
+              ..sort((a, b) {
+                final da =
+                    (a.row - end.row).abs() + (a.column - end.column).abs();
+                final db =
+                    (b.row - end.row).abs() + (b.column - end.column).abs();
+                return da.compareTo(db);
+              });
 
         for (final n in neighbors) {
           if (visited[n.row][n.column]) continue;
@@ -223,7 +237,9 @@ class LevelSolver {
         if (visited[n.row][n.column]) continue;
         final cell = grid[n.row][n.column];
         if (cell == -2) continue;
-        if (cell == -1 || n == end || (cell == colorIdx && (n == start || n == end))) {
+        if (cell == -1 ||
+            n == end ||
+            (cell == colorIdx && (n == start || n == end))) {
           visited[n.row][n.column] = true;
           queue.add(n);
         }
@@ -264,9 +280,11 @@ class LevelValidator {
     }
     for (final entry in byColor.entries) {
       if (entry.value.length != 2) {
-        issues.add(LevelValidationIssue(
-          'Color ${entry.key.name} has ${entry.value.length} endpoints',
-        ));
+        issues.add(
+          LevelValidationIssue(
+            'Color ${entry.key.name} has ${entry.value.length} endpoints',
+          ),
+        );
       }
     }
 
@@ -305,9 +323,11 @@ class LevelValidator {
     if (runSolver) {
       final result = _solver.solve(level);
       if (!result.solved) {
-        issues.add(LevelValidationIssue(
-          'Level ${level.levelNumber} unsolvable: ${result.message}',
-        ));
+        issues.add(
+          LevelValidationIssue(
+            'Level ${level.levelNumber} unsolvable: ${result.message}',
+          ),
+        );
       }
     }
     return issues;

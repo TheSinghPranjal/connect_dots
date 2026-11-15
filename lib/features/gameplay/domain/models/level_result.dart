@@ -55,17 +55,17 @@ class LevelScore extends Equatable {
 
   @override
   List<Object?> get props => [
-        total,
-        pathPoints,
-        completionBonus,
-        coverageBonus,
-        efficiencyBonus,
-        perfectBonus,
-        comboBonus,
-        bonusNodePoints,
-        hintPenalty,
-        comboMultiplier,
-      ];
+    total,
+    pathPoints,
+    completionBonus,
+    coverageBonus,
+    efficiencyBonus,
+    perfectBonus,
+    comboBonus,
+    bonusNodePoints,
+    hintPenalty,
+    comboMultiplier,
+  ];
 }
 
 class LevelResult extends Equatable {
@@ -103,19 +103,19 @@ class LevelResult extends Equatable {
 
   @override
   List<Object?> get props => [
-        levelId,
-        completed,
-        stars,
-        score,
-        movesUsed,
-        timeUsedSeconds,
-        coverage,
-        usedHint,
-        wasPerfect,
-        bonusCollected,
-        coinsEarned,
-        bestScore,
-        isNewBest,
-        failReason,
-      ];
+    levelId,
+    completed,
+    stars,
+    score,
+    movesUsed,
+    timeUsedSeconds,
+    coverage,
+    usedHint,
+    wasPerfect,
+    bonusCollected,
+    coinsEarned,
+    bestScore,
+    isNewBest,
+    failReason,
+  ];
 }
