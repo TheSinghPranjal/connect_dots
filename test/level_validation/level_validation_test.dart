@@ -1,11 +1,17 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:connect_dots/core/constants/game_constants.dart';
 import 'package:connect_dots/features/gameplay/data/campaign_level_factory.dart';
 import 'package:connect_dots/features/gameplay/domain/models/color_id.dart';
 import 'package:connect_dots/features/gameplay/domain/models/grid_position.dart';
+import 'package:connect_dots/features/gameplay/domain/models/level_definition.dart';
 import 'package:connect_dots/features/gameplay/domain/solver/level_generator.dart';
 import 'package:connect_dots/features/gameplay/domain/solver/level_solver.dart';
 import 'package:connect_dots/features/gameplay/domain/models/cell_type.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../tool/generate_levels.dart' show verifySolution;
 
 int _turns(List<GridPosition> path) {
   var turns = 0;
@@ -21,11 +27,22 @@ int _turns(List<GridPosition> path) {
 
 void main() {
   final factory = CampaignLevelFactory();
-  final levels = factory.buildAll();
+  // Levels 1–200 are cheap to generate; 201–500 are large carved boards that
+  // ship pre-built in the asset (and are spot-checked against the generator).
+  final asset =
+      (jsonDecode(File('assets/levels/campaign.json').readAsStringSync())
+              as Map<String, dynamic>)['levels']
+          as List<dynamic>;
+  final levels = [
+    for (var n = 1; n <= 200; n++) factory.buildLevel(n),
+    for (final l in asset.skip(200))
+      LevelDefinition.fromJson(l as Map<String, dynamic>),
+  ];
 
-  test('campaign factory builds exactly 200 levels', () {
-    expect(GameConstants.totalCampaignLevels, 200);
-    expect(levels.length, 200);
+  test('campaign has exactly 500 levels', () {
+    expect(GameConstants.totalCampaignLevels, 500);
+    expect(asset.length, 500);
+    expect(levels.length, 500);
     for (var i = 0; i < levels.length; i++) {
       expect(levels[i].levelNumber, i + 1);
     }
@@ -43,6 +60,47 @@ void main() {
     final again = CampaignLevelFactory();
     for (final n in [1, 37, 99, 150, 200]) {
       expect(again.buildLevel(n), levels[n - 1]);
+    }
+  });
+
+  test('asset levels 1-200 match the generator', () {
+    for (var n = 1; n <= 200; n++) {
+      expect(
+        LevelDefinition.fromJson(asset[n - 1] as Map<String, dynamic>),
+        levels[n - 1],
+        reason: 'Level $n is stale in campaign.json',
+      );
+    }
+  });
+
+  test(
+    'late asset levels are reproducible and provably solvable',
+    () {
+      final again = CampaignLevelFactory();
+      for (final n in [201, 222, 265, 301, 377, 433, 500]) {
+        final built = again.buildLevel(n);
+        expect(built, levels[n - 1], reason: 'Level $n is stale');
+        expect(
+          verifySolution(built, again.solutionFor(n)),
+          isNull,
+          reason: 'Level $n',
+        );
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test('levels 201-500 are much tougher than 1-200', () {
+    for (final level in levels.skip(200)) {
+      final n = level.levelNumber;
+      expect(level.rows, greaterThanOrEqualTo(10));
+      expect(level.colorCount, greaterThanOrEqualTo(11), reason: 'Level $n');
+      expect(level.blockedCells, isNotEmpty, reason: 'Level $n has no walls');
+      if (n > 300) {
+        expect(level.rows, 14, reason: 'Level $n');
+        // 14+ by spec; the generator may drop one on an unlucky seed.
+        expect(level.colorCount, greaterThanOrEqualTo(13), reason: 'Level $n');
+      }
     }
   });
 
@@ -72,7 +130,7 @@ void main() {
       expect(level.rows, greaterThanOrEqualTo(prev));
       prev = level.rows;
     }
-    expect(levels.last.rows, 10);
+    expect(levels.last.rows, 14);
   });
 
   test(

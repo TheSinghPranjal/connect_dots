@@ -11,7 +11,11 @@ enum ColorId {
   lime,
   brown,
   magenta,
-  teal;
+  teal,
+  navy,
+  maroon,
+  mint,
+  sand;
 
   static ColorId? tryParse(String value) {
     for (final c in ColorId.values) {
@@ -46,6 +50,14 @@ enum ColorId {
         return '✿';
       case ColorId.teal:
         return '◈';
+      case ColorId.navy:
+        return '✦';
+      case ColorId.maroon:
+        return '⬟';
+      case ColorId.mint:
+        return '❖';
+      case ColorId.sand:
+        return '✖';
     }
   }
 }

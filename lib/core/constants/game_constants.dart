@@ -4,7 +4,7 @@ class GameConstants {
 
   static const String gameName = 'Flow Dots';
   static const String gameTagline = 'Connect. Fill. Flow.';
-  static const int totalCampaignLevels = 200;
+  static const int totalCampaignLevels = 500;
   static const int maxUndoStack = 30;
   static const int startingHints = 5;
   static const int startingCoins = 0;

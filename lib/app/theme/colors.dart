@@ -54,6 +54,14 @@ class AppColors {
         return const Color(0xFFC026D3);
       case ColorId.teal:
         return const Color(0xFF0F766E);
+      case ColorId.navy:
+        return const Color(0xFF1E2A78);
+      case ColorId.maroon:
+        return const Color(0xFF7F1D1D);
+      case ColorId.mint:
+        return const Color(0xFF6EE7B7);
+      case ColorId.sand:
+        return const Color(0xFFC8A165);
     }
   }
 

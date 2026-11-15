@@ -266,11 +266,67 @@ class _SectionTheme {
         Color(0xFFF8C4C4),
       );
     }
+    if (start <= 200) {
+      return const _SectionTheme(
+        'Legend',
+        Color(0xFFB45309),
+        Color(0xFFFFF1D6),
+        Color(0xFFF6D99A),
+      );
+    }
+    if (start <= 220) {
+      return const _SectionTheme(
+        'Walls',
+        Color(0xFF475569),
+        Color(0xFFEEF2F7),
+        Color(0xFFD3DBE6),
+      );
+    }
+    if (start <= 260) {
+      return const _SectionTheme(
+        'Maze',
+        Color(0xFF0369A1),
+        Color(0xFFE0F2FE),
+        Color(0xFFBAE0F8),
+      );
+    }
+    if (start <= 300) {
+      return const _SectionTheme(
+        'Labyrinth',
+        Color(0xFF15803D),
+        Color(0xFFE3F5E8),
+        Color(0xFFBEE5C9),
+      );
+    }
+    if (start <= 350) {
+      return const _SectionTheme(
+        'Titan',
+        Color(0xFFC2410C),
+        Color(0xFFFFEDE2),
+        Color(0xFFF8CFB4),
+      );
+    }
+    if (start <= 400) {
+      return const _SectionTheme(
+        'Mythic',
+        Color(0xFF7E22CE),
+        Color(0xFFF3E8FF),
+        Color(0xFFDCC4F7),
+      );
+    }
+    if (start <= 450) {
+      return const _SectionTheme(
+        'Abyss',
+        Color(0xFF1E3A8A),
+        Color(0xFFE4EAFB),
+        Color(0xFFC3CFF2),
+      );
+    }
     return const _SectionTheme(
-      'Legend',
-      Color(0xFFB45309),
-      Color(0xFFFFF1D6),
-      Color(0xFFF6D99A),
+      'Eternal',
+      Color(0xFFBE123C),
+      Color(0xFFFFE4EA),
+      Color(0xFFF7C1CE),
     );
   }
 }
